@@ -187,6 +187,11 @@ var TRANSLATIONS = {
     trip_too_long:     "Trajet trop long pour la comparaison",
     no_vtc_available:  "Aucun véhicule disponible",
     no_vtc_passengers: "Aucune option pour {n} passagers. Essaie de réduire le nombre.",
+    no_free_bike_city: "Pas de vélos libres à {city} — uniquement des stations {service}.",
+    long_trip_warning: "⚠️ Trajet de {km} km — Mobio est conçu pour la mobilité urbaine (moins de {max} km). Les estimations affichées ne sont pas représentatives.",
+    stat_distance: "Distance",
+    stat_duration: "Durée",
+    stat_traffic:  "Trafic",
 
     // Profil
     profile_title:  "Mon compte",
@@ -365,6 +370,11 @@ var TRANSLATIONS = {
     trip_too_long:     "Trip too long for comparison",
     no_vtc_available:  "No vehicles available",
     no_vtc_passengers: "No option for {n} passengers. Try reducing the count.",
+    no_free_bike_city: "No free bikes in {city} — docking stations only ({service}).",
+    long_trip_warning: "⚠️ {km} km trip — Mobio is designed for urban mobility (under {max} km). Estimates shown may not be accurate.",
+    stat_distance: "Distance",
+    stat_duration: "Duration",
+    stat_traffic:  "Traffic",
 
     // Profile
     profile_title:  "My account",
@@ -1538,7 +1548,7 @@ var STATION_PRICING = {
     elec: { unlock: 3.00, freeMins: 45, pPer: 2.00, per: 30, plafond: 38 }
   },
   lyon: {
-    mec:  { unlock: 1.80, freeMins: 9999, pPer: 0, per: 30, plafond: null },
+    mec:  { unlock: 1.80, freeMins: 30, pPer: 0.09, per: 1, plafond: null },
     elec: { pPer: 1.00, per: 30, freeMins: 0, plafond: null }
   }
 };
@@ -2143,11 +2153,11 @@ function Compare(props) {
           <div
             onClick={function() { props.onFav(null, "new"); }}
             style={{ display: "flex", alignItems: "center", gap: 4, background: T.input, border: "1px dashed " + T.border, borderRadius: 20, padding: "5px 11px", cursor: "pointer", fontSize: 11, color: T.muted, fontFamily: "'DM Sans',sans-serif" }}
-          >+ Nouveau</div>
+          >{t("fav_new")}</div>
         </div>
 
         {props.toAddr && <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-          {[[km.toFixed(1) + " km", "Distance"], [formatDuration(tab === "micro" ? scMins : mins), "Durée"]].concat(km < MAX_URBAN_KM ? [[trafLabel, "Trafic"]] : []).map(function(item, i) {
+          {[[km.toFixed(1) + " km", t("stat_distance")], [formatDuration(tab === "micro" ? scMins : mins), t("stat_duration")]].concat(km < MAX_URBAN_KM ? [[trafLabel, t("stat_traffic")]] : []).map(function(item, i) {
             return (
               <div key={item[1]} style={{ flex: 1, background: T.input, borderRadius: 8, padding: "7px 8px", textAlign: "center" }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: i === 2 ? trafColor : T.text, fontFamily: "'DM Sans',sans-serif" }}>{item[0]}</div>
@@ -2159,12 +2169,12 @@ function Compare(props) {
 
         {props.toAddr && km > MAX_URBAN_KM && (
           <div style={{ background: "#fff3cd", border: "1px solid #ffc107", borderRadius: 10, padding: "10px 14px", marginBottom: 12, fontSize: 13, color: "#856404", fontFamily: "'DM Sans',sans-serif" }}>
-            ⚠️ Trajet de {km.toFixed(0)} km — Mobio est conçu pour la mobilité urbaine (moins de {MAX_URBAN_KM} km). Les estimations affichées ne sont pas représentatives.
+            {t("long_trip_warning").replace("{km}", km.toFixed(0)).replace("{max}", MAX_URBAN_KM)}
           </div>
         )}
 
         <div style={{ display: "flex", borderBottom: "1px solid " + T.border, marginLeft: -16, marginRight: -16, paddingLeft: 16 }}>
-          {[["vtc", t("compare_vtc")], ["micro", t("compare_micro")], ["tout", "Tout"]].map(function(item) {
+          {[["vtc", t("compare_vtc")], ["micro", t("compare_micro")], ["tout", t("filter_all")]].map(function(item) {
             return (
               <button
                 key={item[0]}
@@ -3520,7 +3530,7 @@ function MapView(props) {
               ? [<div key="no-free-bike" style={{ flexShrink: 0, width: 150, background: T.input, border: "1px solid " + T.border, borderRadius: 14, padding: "12px 11px", display: "flex", flexDirection: "column", gap: 4 }}>
                   <div style={{ fontSize: 20 }}>🚲</div>
                   <div style={{ fontSize: 12, fontWeight: 700, color: T.text, fontFamily: "'DM Sans',sans-serif" }}>{t("no_bike")}</div>
-                  <div style={{ fontSize: 10, color: T.muted, fontFamily: "'DM Sans',sans-serif" }}>Pas de vélos libres GBFS ici</div>
+                  <div style={{ fontSize: 10, color: T.muted, fontFamily: "'DM Sans',sans-serif" }}>{t("no_free_bike_city").replace("{city}", detectedCity.charAt(0).toUpperCase() + detectedCity.slice(1)).replace("{service}", detectedCity === "lyon" ? "Vélo'v" : detectedCity === "paris" ? "Vélib'" : "stations")}</div>
                 </div>]
               : [];
 

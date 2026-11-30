@@ -1863,22 +1863,24 @@ function useFifteenStations(lat, lng) {
 // mode: "driving" (VTC, scooters moteur) ou "cycling" (vélos, trottinettes)
 // Pour driving: utilise driving-traffic (trafic réel) + driving (référence) → trafficRatio
 // Pour cycling: un seul appel cycling, trafficRatio toujours 1
-function useRealRoute(from, to, mode) {
+function useRealRoute(from, to, mode, fromReady) {
   var routeMode = mode || "driving";
   var [route, setRoute] = useState(null); // { km, mins, trafficRatio }
 
   useEffect(function() {
-    if (!to) { setRoute(null); return; }
+    var cancelled = false; // ignore les réponses d'une ancienne recherche
+    if (!to || fromReady === false) { setRoute(null); return; }
     if (routeMode === "cycling") {
       fetch("https://api.mapbox.com/directions/v5/mapbox/cycling/" +
         from.lng + "," + from.lat + ";" + to.lng + "," + to.lat +
         "?overview=false&access_token=" + MAPBOX_TOKEN).then(function(r) { return r.json(); })
       .then(function(data) {
+        if (cancelled) return;
         var r = data.routes && data.routes[0];
         if (!r) { setRoute(null); return; }
         setRoute({ km: r.distance / 1000, mins: Math.round(r.duration / 60), trafficRatio: 1 });
-      }).catch(function() { setRoute(null); });
-      return;
+      }).catch(function() { if (!cancelled) setRoute(null); });
+      return function() { cancelled = true; };
     }
     Promise.all([
       fetch("https://api.mapbox.com/directions/v5/mapbox/driving-traffic/" +
@@ -1888,6 +1890,7 @@ function useRealRoute(from, to, mode) {
         from.lng + "," + from.lat + ";" + to.lng + "," + to.lat +
         "?overview=false&access_token=" + MAPBOX_TOKEN).then(function(r) { return r.json(); }),
     ]).then(function(results) {
+      if (cancelled) return;
       var traffic = results[0].routes && results[0].routes[0];
       var normal  = results[1].routes && results[1].routes[0];
       if (!traffic) { setRoute(null); return; }
@@ -1897,7 +1900,8 @@ function useRealRoute(from, to, mode) {
         // Ratio temps réel / temps sans trafic — c'est le vrai niveau de congestion, pas une estimation
         trafficRatio: normal ? traffic.duration / normal.duration : 1,
       });
-    }).catch(function() { setRoute(null); });
+    }).catch(function() { if (!cancelled) setRoute(null); });
+    return function() { cancelled = true; };
   }, [from.lat, from.lng, to ? to.lat : null, to ? to.lng : null]);
 
   return route;
@@ -1931,8 +1935,8 @@ function Compare(props) {
   var mecatran = useMecatranStations(from.lat, from.lng);
   var gbfsStations = useGbfsStations(from.lat, from.lng);
 
-  var realRoute = useRealRoute(from, to, "driving");
-  var cyclingRoute = useRealRoute(from, to, "cycling");
+  var realRoute    = useRealRoute(from, to, "driving",  !geoLoading);
+  var cyclingRoute = useRealRoute(from, to, "cycling",  !geoLoading);
 
   // Tant que la vraie route n'est pas encore arrivée, on utilise une estimation à vol d'oiseau (provisoire)
   var km   = realRoute ? realRoute.km : (to ? Math.max(0.5, haversine(from.lat, from.lng, to.lat, to.lng) * 1.35) : 5.2);

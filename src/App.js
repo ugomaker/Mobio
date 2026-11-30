@@ -1548,8 +1548,8 @@ var STATION_PRICING = {
     elec: { unlock: 3.00, freeMins: 45, pPer: 2.00, per: 30, plafond: 38 }
   },
   lyon: {
-    mec:  { unlock: 1.80, freeMins: 30, pPer: 0.09, per: 1, plafond: null },
-    elec: { pPer: 1.00, per: 30, freeMins: 0, plafond: null }
+    mec:  { unlock: 1.80, freeMins: 30, pPer: 0.10, per: 1, plafond: 50 },
+    elec: { unlock: 2.80, freeMins: 30, pPer: 0.10, per: 1, plafond: 50 }
   }
 };
 

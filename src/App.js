@@ -148,7 +148,6 @@ var TRANSLATIONS = {
     map_where:     "Où voulez-vous aller ?",
     map_depart:    "Départ",
     fav_search:    "Recherche une adresse…",
-    map_depart:    "Départ",
     map_locating:  "📍 Localisation en cours...",
     map_enter_dest:"Entrez une destination",
     map_enter_desc:"pour accéder aux trottinettes, vélos et VTC disponibles",
@@ -185,6 +184,9 @@ var TRANSLATIONS = {
     no_bike:       "Aucun opérateur de vélo libre n'est référencé dans cette ville par Mobio.",
     no_moped:      "Aucun opérateur de scooter n'est référencé dans cette ville par Mobio.",
     no_station:    "Aucun opérateur de vélo en station n'est référencé dans cette ville par Mobio.",
+    trip_too_long:     "Trajet trop long pour la comparaison",
+    no_vtc_available:  "Aucun véhicule disponible",
+    no_vtc_passengers: "Aucune option pour {n} passagers. Essaie de réduire le nombre.",
 
     // Profil
     profile_title:  "Mon compte",
@@ -324,7 +326,6 @@ var TRANSLATIONS = {
     map_where:     "Where do you want to go?",
     map_depart:    "Departure",
     fav_search:    "Search an address…",
-    map_depart:    "Departure",
     map_locating:  "📍 Locating...",
     map_enter_dest:"Enter a destination",
     map_enter_desc:"to access nearby scooters, bikes and ride-hailing",
@@ -361,6 +362,9 @@ var TRANSLATIONS = {
     no_bike:       "No free bike operator is listed in this city by Mobio.",
     no_moped:      "No moped operator is listed in this city by Mobio.",
     no_station:    "No bike station operator is listed in this city by Mobio.",
+    trip_too_long:     "Trip too long for comparison",
+    no_vtc_available:  "No vehicles available",
+    no_vtc_passengers: "No option for {n} passengers. Try reducing the count.",
 
     // Profile
     profile_title:  "My account",
@@ -2253,7 +2257,7 @@ function Compare(props) {
               <div style={{ background: "#fff3cd", border: "1px solid #ffc107", borderRadius: 12, padding: "10px 12px", marginBottom: 10, display: "flex", gap: 8 }}>
                 <span style={{ fontSize: 16 }}>⚡</span>
                 <div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#854f0b", fontFamily: "'DM Sans',sans-serif" }}>Prix dynamiques en cours</div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: "#854f0b", fontFamily: "'DM Sans',sans-serif" }}>{t("surge_title")}</div>
                   <div style={{ fontSize: 11, color: "#996210", marginTop: 2, fontFamily: "'DM Sans',sans-serif" }}>{surgeInfo.reasons.join(" · ")}</div>
                 </div>
               </div>
@@ -2305,8 +2309,12 @@ function Compare(props) {
             {vtcSubFilter === "vtc" && to && vtcList.length === 0 && (
               <div style={{ textAlign: "center", padding: "32px 20px", color: T.muted, fontFamily: "'DM Sans',sans-serif" }}>
                 <div style={{ fontSize: 36, marginBottom: 12 }}>😕</div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: T.text, marginBottom: 6 }}>Aucun véhicule disponible</div>
-                <div style={{ fontSize: 12 }}>Aucune option pour {passengers} passagers. Essaie de réduire le nombre.</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: T.text, marginBottom: 6 }}>
+                  {km > MAX_URBAN_KM ? t("trip_too_long") : t("no_vtc_available")}
+                </div>
+                {km <= MAX_URBAN_KM && (
+                  <div style={{ fontSize: 12 }}>{t("no_vtc_passengers").replace("{n}", passengers)}</div>
+                )}
               </div>
             )}
             {vtcSubFilter === "vtc" && to && vtcList.map(function(v, i) {
@@ -3931,11 +3939,11 @@ function Profile(props) {
   useEffect(function() {
     if (!props.session) return;
     var userId = props.session.user.id;
-    // Bug #6 : utiliser le chemin réel (stocké à l'upload), pas toujours avatar.jpg
-    var savedPath = localStorage.getItem("mobio_avatar_path") || (userId + "/avatar.jpg");
-    var url = supabase.storage.from("Avatar").getPublicUrl(savedPath).data.publicUrl;
+    // Chemin fixe sans extension — fonctionne sur tous les appareils
+    var path = userId + "/avatar";
+    var url = supabase.storage.from("Avatar").getPublicUrl(path).data.publicUrl;
     // Vérifier que le fichier existe vraiment avant d'afficher
-    fetch(url, { method: "HEAD" }).then(function(r) {
+    fetch(url + "?t=1", { method: "HEAD" }).then(function(r) {
       if (r.ok) setAvatarUrl(url + "?t=" + Date.now());
     }).catch(function() {});
   }, [props.session]);
@@ -3949,14 +3957,12 @@ function Profile(props) {
     setAvatarUrl(localUrl);
     setAvatarLoading(true);
     var userId = props.session.user.id;
-    var ext = file.name.split(".").pop().toLowerCase() || "jpg";
-    var path = userId + "/avatar." + ext;
+    // Chemin fixe sans extension — le Content-Type est stocké côté serveur
+    var path = userId + "/avatar";
     supabase.storage.from("Avatar").upload(path, file, { upsert: true, contentType: file.type })
       .then(function(result) {
         setAvatarLoading(false);
         if (result.error) { alert("Erreur upload : " + result.error.message); return; }
-        // Mémoriser le chemin réel pour le prochain chargement (Bug #6)
-        try { localStorage.setItem("mobio_avatar_path", path); } catch(e) {}
         // Remplacer l'URL locale par l'URL Supabase permanente
         var url = supabase.storage.from("Avatar").getPublicUrl(path).data.publicUrl;
         setAvatarUrl(url + "?t=" + Date.now());

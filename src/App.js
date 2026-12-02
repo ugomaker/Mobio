@@ -1552,6 +1552,10 @@ var STATION_PRICING = {
   lyon: {
     mec:  { unlock: 1.80, freeMins: 30, pPer: 0.10, per: 1, plafond: 50 },
     elec: { unlock: 2.80, freeMins: 30, pPer: 0.10, per: 1, plafond: 50 }
+  },
+  marseille: {
+    mec:  { unlock: 1.00, freeMins: 30, pPer: 0.05, per: 1, plafond: null },
+    elec: { unlock: 1.00, freeMins: 30, pPer: 0.05, per: 1, plafond: null }
   }
 };
 
@@ -1678,10 +1682,10 @@ function fifteenUrl(city, filename) {
 // Marseille : JCDecaux a perdu le contrat en 2023 — "Le vélo" est désormais opéré par Fifteen + Inurba
 // Montpellier : "Vélomagg" est aussi sur Fifteen, mais sans clé requise (domaine différent)
 var FIFTEEN_CITIES = {
-  marseille:   { name: "Marseille",   color: "#009fe3", service: "Le vélo",
+  marseille:   { cityId: "marseille", name: "Marseille",   color: "#009fe3", service: "Le vélo",
     base: "https://api.omega.fifteen.eu/gbfs/2.2/marseille/en/",
     key: "MjE0ZDNmMGEtNGFkZS00M2FlLWFmMWItZGNhOTZhMWQyYzM2",
-    unlock: 0, pMin: 0.10, freeMins: 30 },
+    unlock: 0, pMin: 0.05, freeMins: 30 },
   montpellier: { name: "Montpellier", color: "#ff6600", service: "Vélomagg",
     base: "https://gbfs.theta.fifteen.eu/gbfs/2.2/montpellier/en/",
     key: null,

@@ -814,6 +814,8 @@ function AddrInput(props) {
             return kw.endsWith(" ") ? name.indexOf(kw) === 0 : name.indexOf(kw) >= 0;
           });
           if (isRental) return false;
+          // Exclure les POI sans catégorie ni code postal — typiquement des annonces de location
+          if (s.feature_type === "poi" && !(s.poi_category && s.poi_category.length) && !/\d/.test(s.place_formatted || "")) return false;
           return true;
         }).map(function(s) {
           var cat = s.poi_category && s.poi_category.length > 0 ? s.poi_category[0] : "";
@@ -1544,7 +1546,7 @@ var GBFS_STATION_CITIES = {
 // ── Tarification sans abonnement des vélos en station ──────────────────────
 var STATION_PRICING = {
   paris: {
-    mec:  { pPer: 1.00, per: 30, freeMins: 0,    plafond: 18 },
+    mec:  { unlock: 3.00, freeMins: 45, pPer: 1.00, per: 30, plafond: 18 },
     elec: { unlock: 3.00, freeMins: 45, pPer: 2.00, per: 30, plafond: 38 }
   },
   lyon: {

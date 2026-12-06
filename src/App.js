@@ -188,6 +188,9 @@ var TRANSLATIONS = {
     no_vtc_available:  "Aucun véhicule disponible",
     no_vtc_passengers: "Aucune option pour {n} passagers. Essaie de réduire le nombre.",
     no_free_bike_city: "Pas de vélos libres à {city} — uniquement des stations {service}.",
+    loading_vehicles: "Chargement des véhicules…",
+    no_vehicle_type: "Aucun véhicule de ce type détecté dans ce périmètre.",
+    no_operator_city: "Aucun opérateur de micro-mobilité n'est référencé dans cette ville par Mobio.",
     long_trip_warning: "⚠️ Trajet de {km} km — Mobio est conçu pour la mobilité urbaine (moins de {max} km). Les estimations affichées ne sont pas représentatives.",
     stat_distance: "Distance",
     stat_duration: "Durée",
@@ -371,6 +374,9 @@ var TRANSLATIONS = {
     no_vtc_available:  "No vehicles available",
     no_vtc_passengers: "No option for {n} passengers. Try reducing the count.",
     no_free_bike_city: "No free bikes in {city} — docking stations only ({service}).",
+    loading_vehicles: "Loading vehicles…",
+    no_vehicle_type: "No vehicles of this type found nearby.",
+    no_operator_city: "Mobio lists no micromobility operator in this city.",
     long_trip_warning: "⚠️ {km} km trip — Mobio is designed for urban mobility (under {max} km). Estimates shown may not be accurate.",
     stat_distance: "Distance",
     stat_duration: "Duration",
@@ -3526,14 +3532,14 @@ function MapView(props) {
             // Sans sous-filtre : message général si aucun véhicule disponible dans la ville
             if (!subFilter && filter === "micro" && realScooters.length === 0 && stationItems.length === 0 &&
                 NO_SCOOTERS.indexOf(detectedCity) >= 0 && NO_FREE_BIKES.indexOf(detectedCity) >= 0) {
-              return [<div key="empty-all" style={{ padding: "18px 14px", color: T.muted, fontFamily: "'DM Sans',sans-serif", fontSize: 13 }}>Aucun opérateur de micro-mobilité n'est référencé dans cette ville par Mobio.</div>];
+              return [<div key="empty-all" style={{ padding: "18px 14px", color: T.muted, fontFamily: "'DM Sans',sans-serif", fontSize: 13 }}{t("no_operator_city")}</div>];
             }
             // Avec sous-filtre : si liste vide, indiquer le chargement ou l'absence de résultat dans le périmètre
             if (subFilter && realScooters.length === 0 && stationItems.length === 0) {
               if (gbfs.loading) {
-                return [<div key="loading-sf" style={{ padding: "18px 14px", color: T.muted, fontFamily: "'DM Sans',sans-serif", fontSize: 13 }}>Chargement des véhicules…</div>];
+                return [<div key="loading-sf" style={{ padding: "18px 14px", color: T.muted, fontFamily: "'DM Sans',sans-serif", fontSize: 13 }}{t("loading_vehicles")}</div>];
               }
-              return [<div key="empty-sf" style={{ padding: "18px 14px", color: T.muted, fontFamily: "'DM Sans',sans-serif", fontSize: 13 }}>Aucun véhicule de ce type détecté dans ce périmètre.</div>];
+              return [<div key="empty-sf" style={{ padding: "18px 14px", color: T.muted, fontFamily: "'DM Sans',sans-serif", fontSize: 13 }}{t("no_vehicle_type")}</div>];
             }
 
             var noFreeBikeMsg = (subFilter === "bike" && NO_FREE_BIKES.indexOf(detectedCity) >= 0)

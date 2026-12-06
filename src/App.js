@@ -1852,7 +1852,7 @@ function useFifteenStations(lat, lng) {
           totalDispo: st.num_bikes_available || 0, docks: st.num_docks_available || 0,
           city: city,
         };
-      }).filter(function(s) { return s.dist < 1500; })
+      }).filter(function(s) { return s.dist < 1500 && s.totalDispo > 0; })
         .sort(function(a, b) { return a.dist - b.dist; })
         .slice(0, 3);
 
@@ -2054,7 +2054,7 @@ function Compare(props) {
       return entries;
     })
   ).concat(
-    jcdecaux.stations.concat(fifteen.stations).concat(mecatran.stations).concat(gbfsStations.stations).slice(0, 2).map(function(st) {
+    jcdecaux.stations.concat(fifteen.stations).concat(mecatran.stations).concat(gbfsStations.stations).filter(function(st) { return st.totalDispo > 0; }).slice(0, 2).map(function(st) {
       var walkMins = Math.round(st.dist / 80);
       var rideMins = scMins;
       var stCityId = st.city.cityId;

@@ -1797,7 +1797,7 @@ function useJCDecaux(lat, lng) {
     setLoading(true);
 
     fetch(
-      "https://api.jcdecaux.com/vls/v1/stations?contract=" + city.contract +
+      "https://api.jcdecaux.com/vls/v3/stations?contract=" + city.contract +
       "&apiKey=" + JCDECAUX_KEY
     )
     .then(function(r) { return r.json(); })
@@ -1806,10 +1806,10 @@ function useJCDecaux(lat, lng) {
 
       // Trouver les 3 stations les plus proches
       var withDist = data
-        .filter(function(s) { return s.status === "OPEN" && s.available_bikes > 0; })
+        .filter(function(s) { return s.status === "OPEN" && s.totalStands.availabilities.bikes > 0; })
         .map(function(s) {
-          var sLat = s.position.lat;
-          var sLng = s.position.lng;
+          var sLat = s.position.latitude;
+          var sLng = s.position.longitude;
           var dist = distMeters(lat, lng, sLat, sLng);
           return {
             id:          s.number,
@@ -1817,10 +1817,10 @@ function useJCDecaux(lat, lng) {
             dist:        dist,
             lat:         sLat,
             lng:         sLng,
-            mechaDispo:  s.available_bikes || 0,
-            elecDispo:   0,
-            totalDispo:  s.available_bikes || 0,
-            docks:       s.available_bike_stands || 0,
+            mechaDispo:  s.totalStands.availabilities.mechanicalBikes || 0,
+            elecDispo:   s.totalStands.availabilities.electricalBikes || 0,
+            totalDispo:  s.totalStands.availabilities.bikes || 0,
+            docks:       s.totalStands.availabilities.stands || 0,
             city:        city,
           };
         })
@@ -2071,31 +2071,36 @@ function Compare(props) {
     })
   ).concat(
     jcdecaux.stations.concat(fifteen.stations).concat(mecatran.stations).concat(gbfsStations.stations).filter(function(st) { return st.totalDispo > 0; }).slice(0, 2).map(function(st) {
+      var out = [];
+      ["mec", "elec"].forEach(function(ty) {
+        if ((ty === "mec" ? st.mechaDispo : st.elecDispo) <= 0) return;
       var walkMins = Math.round(st.dist / 80);
       var rideMins = scMins;
       var stCityId = st.city.cityId;
-      var stCityPriced = stCityId ? calcStationPrice(stCityId, "mec", rideMins) : null;
+      var stCityPriced = stCityId ? calcStationPrice(stCityId, ty, rideMins) : null;
       var price = stCityPriced != null ? stCityPriced : (rideMins > st.city.freeMins ? Math.round((rideMins - st.city.freeMins) * st.city.pMin * 100) / 100 : 0);
-      var stPriceLabel = stCityId ? stationPriceLabel(stCityId, "mec") : null;
-      return {
-        id: "station_" + st.city.name + "_" + st.id,
+      var stPriceLabel = stCityId ? stationPriceLabel(stCityId, ty) : null;
+      out.push({
+        id: "station_" + st.city.name + "_" + st.id + "_" + ty,
         name: st.city.service || st.city.name,
         stationLabel: "Vélo en station",
         short: "Vb", color: st.city.color, tc: "#fff",
         type: "station",
-        subtype: "Mécanique",
+        subtype: ty === "mec" ? "Mécanique" : t("hist_electric"),
         bat: null, unlock: 0, pMin: st.city.pMin, priceLabel: stPriceLabel,
         price: price,
         dist: st.dist,
         real: true,
-        mechaDispo: st.mechaDispo,
-        elecDispo: st.elecDispo,
-        totalDispo: st.totalDispo,
+        mechaDispo: ty === "mec" ? st.mechaDispo : 0,
+        elecDispo: ty === "elec" ? st.elecDispo : 0,
+        totalDispo: ty === "mec" ? st.mechaDispo : st.elecDispo,
         stationName: st.name,
         walkMins: walkMins,
-      };
+      });
+      });
+      return out;
     })
-  );
+  ).reduce(function(a, b) { return a.concat(b); }, []);
 
 
   return (

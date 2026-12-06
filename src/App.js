@@ -191,6 +191,9 @@ var TRANSLATIONS = {
     loading_vehicles: "Chargement des véhicules…",
     no_vehicle_type: "Aucun véhicule de ce type détecté dans ce périmètre.",
     no_operator_city: "Aucun opérateur de micro-mobilité n'est référencé dans cette ville par Mobio.",
+    no_sub_tariff: "tarif sans abo",
+    filter_label: "Filtrer",
+    hidden_ops: "{n} masqué(s)",
     long_trip_warning: "⚠️ Trajet de {km} km — Mobio est conçu pour la mobilité urbaine (moins de {max} km). Les estimations affichées ne sont pas représentatives.",
     stat_distance: "Distance",
     stat_duration: "Durée",
@@ -377,6 +380,9 @@ var TRANSLATIONS = {
     loading_vehicles: "Loading vehicles…",
     no_vehicle_type: "No vehicles of this type found nearby.",
     no_operator_city: "Mobio lists no micromobility operator in this city.",
+    no_sub_tariff: "non-subscriber rate",
+    filter_label: "Filter",
+    hidden_ops: "{n} hidden",
     long_trip_warning: "⚠️ {km} km trip — Mobio is designed for urban mobility (under {max} km). Estimates shown may not be accurate.",
     stat_distance: "Distance",
     stat_duration: "Duration",
@@ -1581,7 +1587,7 @@ function stationPriceLabel(cityId, type) {
   var p = STATION_PRICING[cityId] ? STATION_PRICING[cityId][type] : null;
   if (!p) return null;
   if (p.freeMins >= 9999 && !p.pPer) {
-    return (p.unlock || 0).toFixed(2).replace(".", ",") + "€ le trajet · tarif sans abo";
+    return (p.unlock || 0).toFixed(2).replace(".", ",") + "€ le trajet · " + t("no_sub_tariff");
   }
   var parts = [];
   if (p.unlock > 0 && p.freeMins > 0 && p.pPer > 0) {
@@ -1591,7 +1597,7 @@ function stationPriceLabel(cityId, type) {
     if (p.freeMins > 0) parts.push(p.freeMins + "min offertes");
     if (p.pPer > 0) parts.push(p.pPer.toFixed(2).replace(".", ",") + "€/" + p.per + "min");
   }
-  parts.push("tarif sans abo");
+  parts.push(t("no_sub_tariff"));
   return parts.join(" · ");
 }
 
@@ -3385,7 +3391,7 @@ function MapView(props) {
         {filter === "micro" && (
           <button onClick={function() { setShowOpFilter(!showOpFilter); }}
             style={{ marginLeft: "auto", background: showOpFilter ? "#1a1a2e" : T.input, color: showOpFilter ? "#fff" : T.sub, border: "none", borderRadius: 20, padding: "5px 10px", fontSize: 11, fontWeight: 700, cursor: "pointer", fontFamily: "'DM Sans',sans-serif", display: "flex", alignItems: "center", gap: 4 }}>
-            ⚙️ {Object.keys(hiddenOps).length > 0 ? Object.keys(hiddenOps).length + " masqué" + (Object.keys(hiddenOps).length > 1 ? "s" : "") : "Filtrer"}
+            ⚙️ {Object.keys(hiddenOps).length > 0 ? t("hidden_ops").replace("{n}", Object.keys(hiddenOps).length) : t("filter_label")}
           </button>
         )}
       </div>

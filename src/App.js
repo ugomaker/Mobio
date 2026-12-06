@@ -3532,14 +3532,14 @@ function MapView(props) {
             // Sans sous-filtre : message général si aucun véhicule disponible dans la ville
             if (!subFilter && filter === "micro" && realScooters.length === 0 && stationItems.length === 0 &&
                 NO_SCOOTERS.indexOf(detectedCity) >= 0 && NO_FREE_BIKES.indexOf(detectedCity) >= 0) {
-              return [<div key="empty-all" style={{ padding: "18px 14px", color: T.muted, fontFamily: "'DM Sans',sans-serif", fontSize: 13 }}{t("no_operator_city")}</div>];
+              return [<div key="empty-all" style={{ padding: "18px 14px", color: T.muted, fontFamily: "'DM Sans',sans-serif", fontSize: 13 }}>{t("no_operator_city")}</div>];
             }
             // Avec sous-filtre : si liste vide, indiquer le chargement ou l'absence de résultat dans le périmètre
             if (subFilter && realScooters.length === 0 && stationItems.length === 0) {
               if (gbfs.loading) {
-                return [<div key="loading-sf" style={{ padding: "18px 14px", color: T.muted, fontFamily: "'DM Sans',sans-serif", fontSize: 13 }}{t("loading_vehicles")}</div>];
+                return [<div key="loading-sf" style={{ padding: "18px 14px", color: T.muted, fontFamily: "'DM Sans',sans-serif", fontSize: 13 }}>{t("loading_vehicles")}</div>];
               }
-              return [<div key="empty-sf" style={{ padding: "18px 14px", color: T.muted, fontFamily: "'DM Sans',sans-serif", fontSize: 13 }}{t("no_vehicle_type")}</div>];
+              return [<div key="empty-sf" style={{ padding: "18px 14px", color: T.muted, fontFamily: "'DM Sans',sans-serif", fontSize: 13 }}>{t("no_vehicle_type")}</div>];
             }
 
             var noFreeBikeMsg = (subFilter === "bike" && NO_FREE_BIKES.indexOf(detectedCity) >= 0)

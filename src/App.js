@@ -1538,7 +1538,7 @@ var JCDECAUX_CITIES = {
 // station_information/station_status qui renvoient 401 (problème côté Bordeaux Métropole).
 // On utilise directement leur portail OpenData officiel à la place (même techno Opendatasoft que Paris/Vélib').
 var MECATRAN_CITIES = {
-  bordeaux: { name: "Bordeaux", color: "#6f3996", service: "Le Vélo par TBM", unlock: 1, pMin: 0.10, freeMins: 30 },
+  bordeaux: { cityId: "bordeaux", name: "Bordeaux", color: "#6f3996", service: "Le Vélo par TBM", unlock: 1, pMin: 0.10, freeMins: 30 },
 };
 
 // Systèmes de vélos en station avec flux GBFS propre (pas JCDecaux classique, pas Fifteen, pas Mecatran)
@@ -1572,6 +1572,10 @@ var STATION_PRICING = {
   toulouse: {
     mec:  { unlock: 1.00, freeMins: 30, pPer: 0.50, per: 30, plafond: null },
     elec: { unlock: 1.00, freeMins: 0,  pPer: 1.00, per: 30, plafond: null }
+  },
+  bordeaux: {
+    mec:  { unlock: 1.00, freeMins: 30, pPer: 0.10, per: 1, plafond: null },
+    elec: { unlock: 2.00, freeMins: 30, pPer: 0.10, per: 1, plafond: null }
   }
 };
 

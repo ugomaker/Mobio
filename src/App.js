@@ -1598,14 +1598,15 @@ function stationPriceLabel(cityId, type) {
     return (p.unlock || 0).toFixed(2).replace(".", ",") + "€ le trajet · " + t("no_sub_tariff");
   }
   var parts = [];
+  var perLbl = p.per === 1 ? "" : p.per;
   if (p.unlock > 0 && p.freeMins === 0 && p.pPer > 0) {
-    parts.push(p.unlock.toFixed(2).replace(".", ",").replace(",00", "") + "€ + " + p.pPer.toFixed(2).replace(".", ",").replace(",00", "") + "€/" + p.per + "min");
+    parts.push(p.unlock.toFixed(2).replace(".", ",").replace(",00", "") + "€ + " + p.pPer.toFixed(2).replace(".", ",").replace(",00", "") + "€/" + perLbl + "min");
   } else if (p.unlock > 0 && p.freeMins > 0 && p.pPer > 0) {
-    parts.push(p.unlock.toFixed(2).replace(".", ",").replace(",00", "") + "€ + " + p.pPer.toFixed(2).replace(".", ",").replace(",00", "") + "€/" + p.per + "min après " + p.freeMins + "min");
+    parts.push(p.unlock.toFixed(2).replace(".", ",").replace(",00", "") + "€ + " + p.pPer.toFixed(2).replace(".", ",").replace(",00", "") + "€/" + perLbl + "min après " + p.freeMins + "min");
   } else {
     if (p.unlock > 0) parts.push(p.unlock.toFixed(2).replace(".", ",") + "€");
     if (p.freeMins > 0) parts.push(p.freeMins + "min offertes");
-    if (p.pPer > 0) parts.push(p.pPer.toFixed(2).replace(".", ",") + "€/" + p.per + "min");
+    if (p.pPer > 0) parts.push(p.pPer.toFixed(2).replace(".", ",") + "€/" + perLbl + "min");
   }
   parts.push(t("no_sub_tariff"));
   return parts.join(" · ");
@@ -4740,3 +4741,4 @@ function App() {
 }
 
 export default App;
+      

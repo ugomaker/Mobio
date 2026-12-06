@@ -1527,7 +1527,7 @@ function useGBFS(lat, lng, radius) {
 // ── JCDecaux vélos en libre-service (toutes villes françaises) ─────────────
 // Paris géré par Smovengo (Vélib') — pas JCDecaux
 var JCDECAUX_CITIES = {
-  toulouse:   { contract: "toulouse",   name: "Toulouse",   color: "#f0a500", service: "VeloToulouse", unlock: 0, pMin: 0.10, freeMins: 30 },
+  toulouse:   { cityId: "toulouse", contract: "toulouse",   name: "Toulouse",   color: "#f0a500", service: "VeloToulouse", unlock: 0, pMin: 0.10, freeMins: 30 },
   rouen:      { contract: "rouen",      name: "Rouen",      color: "#009fe3", service: "Cy'clic",     unlock: 0, pMin: 0.10, freeMins: 30 },
   amiens:     { contract: "amiens",     name: "Amiens",     color: "#0072b9", service: "Velam",        unlock: 0, pMin: 0.10, freeMins: 30 },
   nancy:      { contract: "nancy",      name: "Nancy",      color: "#e2001a", service: "velo+",        unlock: 0, pMin: 0.10, freeMins: 30 },
@@ -1568,6 +1568,10 @@ var STATION_PRICING = {
   marseille: {
     mec:  { unlock: 1.00, freeMins: 30, pPer: 0.05, per: 1, plafond: null },
     elec: { unlock: 1.00, freeMins: 30, pPer: 0.05, per: 1, plafond: null }
+  },
+  toulouse: {
+    mec:  { unlock: 1.00, freeMins: 30, pPer: 0.50, per: 30, plafond: null },
+    elec: { unlock: 1.00, freeMins: 0,  pPer: 1.00, per: 30, plafond: null }
   }
 };
 

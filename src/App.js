@@ -1594,7 +1594,9 @@ function stationPriceLabel(cityId, type) {
     return (p.unlock || 0).toFixed(2).replace(".", ",") + "€ le trajet · " + t("no_sub_tariff");
   }
   var parts = [];
-  if (p.unlock > 0 && p.freeMins > 0 && p.pPer > 0) {
+  if (p.unlock > 0 && p.freeMins === 0 && p.pPer > 0) {
+    parts.push(p.unlock.toFixed(2).replace(".", ",").replace(",00", "") + "€ + " + p.pPer.toFixed(2).replace(".", ",").replace(",00", "") + "€/" + p.per + "min");
+  } else if (p.unlock > 0 && p.freeMins > 0 && p.pPer > 0) {
     parts.push(p.unlock.toFixed(2).replace(".", ",").replace(",00", "") + "€ + " + p.pPer.toFixed(2).replace(".", ",").replace(",00", "") + "€/" + p.per + "min après " + p.freeMins + "min");
   } else {
     if (p.unlock > 0) parts.push(p.unlock.toFixed(2).replace(".", ",") + "€");

@@ -1946,7 +1946,7 @@ function useRealRoute(from, to, mode, fromReady) {
       var normal  = results[1].routes && results[1].routes[0];
       if (!traffic) { setRoute(null); return; }
       setRoute({
-        km: traffic.distance / 1000,
+        km: (normal ? normal.distance : traffic.distance) / 1000,
         mins: Math.round(traffic.duration / 60),
         // Ratio temps réel / temps sans trafic — c'est le vrai niveau de congestion, pas une estimation
         trafficRatio: normal ? traffic.duration / normal.duration : 1,
@@ -2217,7 +2217,7 @@ function Compare(props) {
         </div>
 
         {props.toAddr && <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-          {[[km.toFixed(1) + " km", t("stat_distance")], [formatDuration(tab === "micro" ? scMins : mins), t("stat_duration")]].concat(km < MAX_URBAN_KM ? [[trafLabel, t("stat_traffic")]] : []).map(function(item, i) {
+          {[[(tab === "micro" && cyclingRoute ? cyclingRoute.km : km).toFixed(1) + " km", t("stat_distance")], [formatDuration(tab === "micro" ? scMins : mins), t("stat_duration")]].concat(km < MAX_URBAN_KM ? [[trafLabel, t("stat_traffic")]] : []).map(function(item, i) {
             return (
               <div key={item[1]} style={{ flex: 1, background: T.input, borderRadius: 8, padding: "7px 8px", textAlign: "center" }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: i === 2 ? trafColor : T.text, fontFamily: "'DM Sans',sans-serif" }}>{item[0]}</div>

@@ -1561,7 +1561,7 @@ var MECATRAN_CITIES = {
 var GBFS_STATION_CITIES = {
   lyon:       { cityId: "lyon", name: "Lyon",       color: "#e2001a", service: "Vélo'v",  pMin: 0.10, freeMins: 30,
     url: "https://download.data.grandlyon.com/files/rdata/jcd_jcdecaux.jcdvelov/gbfs.json" },
-  strasbourg: { name: "Strasbourg", color: "#e2001a", service: "Vélhop",  pMin: 0.10, freeMins: 30,
+  strasbourg: { cityId: "strasbourg", name: "Strasbourg", color: "#e2001a", service: "Vélhop",  pMin: 0.10, freeMins: 30,
     url: "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ae/gbfs.json" },
   lille:      { name: "Lille",      color: "#e2001a", service: "V'Lille", pMin: 0.10, freeMins: 30,
     url: "https://media.ilevia.fr/opendata/gbfs.json" },
@@ -1590,6 +1590,10 @@ var STATION_PRICING = {
   bordeaux: {
     mec:  { unlock: 1.00, freeMins: 30, pPer: 0.10, per: 1, plafond: null },
     elec: { unlock: 2.00, freeMins: 30, pPer: 0.10, per: 1, plafond: null }
+  },
+  strasbourg: {
+    mec:  { unlock: 0, freeMins: 0, pPer: 1.20, per: 60, plafond: 7 },
+    elec: { unlock: 0, freeMins: 0, pPer: 1.20, per: 60, plafond: 7 }
   }
 };
 

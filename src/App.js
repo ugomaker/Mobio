@@ -195,6 +195,13 @@ var TRANSLATIONS = {
     no_sub_tariff: "tarif sans abo",
     filter_label: "Filtrer",
     hidden_ops: "{n} masqué(s)",
+    walk_suffix: "à pied",
+    continue_google: "Continuer avec Google",
+    loading_realtime: "Chargement des données temps réel…",
+    n_elec: "élec",
+    n_mech: "méca",
+    tab_price: "💰 Prix",
+    tab_time: "⏱ Temps",
     long_trip_warning: "⚠️ Trajet de {km} km — Mobio est conçu pour la mobilité urbaine (moins de {max} km). Les estimations affichées ne sont pas représentatives.",
     stat_distance: "Distance",
     stat_duration: "Durée",
@@ -384,6 +391,13 @@ var TRANSLATIONS = {
     no_sub_tariff: "non-subscriber rate",
     filter_label: "Filter",
     hidden_ops: "{n} hidden",
+    walk_suffix: "on foot",
+    continue_google: "Continue with Google",
+    loading_realtime: "Loading live data…",
+    n_elec: "elec",
+    n_mech: "mech",
+    tab_price: "💰 Price",
+    tab_time: "⏱ Time",
     long_trip_warning: "⚠️ {km} km trip — Mobio is designed for urban mobility (under {max} km). Estimates shown may not be accurate.",
     stat_distance: "Distance",
     stat_duration: "Duration",
@@ -1194,7 +1208,7 @@ function AuthGate(props) {
 
             <button onClick={function() { supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + window.location.pathname } }); }}
               style={{ width: "100%", padding: "15px 0", borderRadius: 14, border: "none", background: "#fff", color: "#1a1a2e", fontSize: 15, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
-              <span style={{ fontSize: 18, fontWeight: 900 }}>G</span> Continuer avec Google
+              <span style={{ fontSize: 18, fontWeight: 900 }}>G</span> {t("continue_google")}
             </button>
 
             <button onClick={function() { setMode("signup"); }}
@@ -2413,7 +2427,7 @@ function Compare(props) {
             {(velib.loading || gbfs.loading) && (
               <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", background: T.input, borderRadius: 12, marginBottom: 10, fontSize: 12, color: T.sub, fontFamily: "'DM Sans',sans-serif" }}>
                 <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#0072b9", animation: "pulse 1s infinite" }} />
-                Chargement des données temps réel…
+                {t("loading_realtime")}
               </div>
             )}
             {scList.slice().sort(function(a, b) {
@@ -2450,10 +2464,10 @@ function Compare(props) {
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 13, fontWeight: 700, color: T.text, fontFamily: "'DM Sans',sans-serif" }}>{s.name}</div>
                     <div style={{ fontSize: 11, color: T.sub, marginTop: 3, display: "flex", alignItems: "center", gap: 6, fontFamily: "'DM Sans',sans-serif", flexWrap: "wrap" }}>
-                      {s.real && <span>🚶 {s.dist != null ? (Number(s.dist) < 1000 ? Math.round(Number(s.dist)) + " m" : (Number(s.dist)/1000).toFixed(1) + " km") : "—"} à pied</span>}
+                      {s.real && <span>🚶 {s.dist != null ? (Number(s.dist) < 1000 ? Math.round(Number(s.dist)) + " m" : (Number(s.dist)/1000).toFixed(1) + " km") : "—"} {t("walk_suffix")}</span>}
                       {s.rangeKm && <span>🔋 {s.rangeKm} km</span>}
-                      {s.real && s.type === "station" && s.elecDispo > 0 && <span style={{ color: "#34d186" }}>⚡ {s.elecDispo} élec</span>}
-                      {s.real && s.type === "station" && s.mechaDispo > 0 && <span>🚲 {s.mechaDispo} méca</span>}
+                      {s.real && s.type === "station" && s.elecDispo > 0 && <span style={{ color: "#34d186" }}>⚡ {s.elecDispo} {t("n_elec")}</span>}
+                      {s.real && s.type === "station" && s.mechaDispo > 0 && <span>🚲 {s.mechaDispo} {t("n_mech")}</span>}
                       {s.real && s.stationName && <span style={{ color: T.muted, fontSize: 10 }}>{s.stationName.length > 22 ? s.stationName.slice(0,22)+"…" : s.stationName}</span>}
                     </div>
                   </div>
@@ -2466,11 +2480,17 @@ function Compare(props) {
                 </div>
               );
             })}
+            {microFilter !== "all" && !(velib.loading || gbfs.loading) && scList.filter(function(s) {
+              var type = s.real ? s.type : (SCOOTERS[s.id] ? SCOOTERS[s.id].type : null);
+              return type === microFilter;
+            }).length === 0 && (
+              <div style={{ padding: "18px 14px", color: T.muted, fontFamily: "'DM Sans',sans-serif", fontSize: 13 }}>{t("no_vehicle_type")}</div>
+            )}
           </div>
         ) : (
           <div>
             <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-              {[["price", "💰 Prix"], ["time", "⏱ Temps"]].map(function(s) {
+              {[["price", t("tab_price")], ["time", t("tab_time")]].map(function(s) {
                 var active = toutSort === s[0];
                 return (
                   <button key={s[0]} onClick={function() { setToutSort(s[0]); }}
@@ -3914,7 +3934,7 @@ function AuthScreen(props) {
 
       <button onClick={handleGoogle}
         style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, width: "100%", background: T.card, border: "1px solid " + T.border, borderRadius: 12, padding: 13, fontSize: 14, fontWeight: 700, color: T.text, cursor: "pointer", fontFamily: "'DM Sans',sans-serif", marginBottom: 16 }}>
-        <span style={{ fontSize: 18 }}>🔑</span> Continuer avec Google
+        <span style={{ fontSize: 18 }}>🔑</span> {t("continue_google")}
       </button>
 
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>

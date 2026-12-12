@@ -1563,7 +1563,7 @@ var GBFS_STATION_CITIES = {
     url: "https://download.data.grandlyon.com/files/rdata/jcd_jcdecaux.jcdvelov/gbfs.json" },
   strasbourg: { cityId: "strasbourg", name: "Strasbourg", color: "#e2001a", service: "Vélhop",  pMin: 0.10, freeMins: 30,
     url: "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ae/gbfs.json" },
-  lille:      { name: "Lille",      color: "#e2001a", service: "V'Lille", pMin: 0.10, freeMins: 30,
+  lille:      { cityId: "lille", name: "Lille",      color: "#e2001a", service: "V'Lille", pMin: 0.10, freeMins: 30,
     url: "https://media.ilevia.fr/opendata/gbfs.json" },
   rennes:     { name: "Rennes",     color: "#003189", service: "STAR",    pMin: 0.10, freeMins: 30,
     url: "https://eu.ftp.opendatasoft.com/star/gbfs/gbfs.json" },
@@ -1594,6 +1594,10 @@ var STATION_PRICING = {
   strasbourg: {
     mec:  { unlock: 0, freeMins: 0, pPer: 1.20, per: 60, plafond: 7 },
     elec: { unlock: 0, freeMins: 0, pPer: 1.20, per: 60, plafond: 7 }
+  },
+  lille: {
+    mec:  { unlock: 1.90, freeMins: 30, pPer: 1.20, per: 30, plafond: null },
+    elec: { unlock: 1.90, freeMins: 30, pPer: 1.20, per: 30, plafond: null }
   }
 };
 
@@ -1616,15 +1620,15 @@ function stationPriceLabel(cityId, type) {
     return (p.unlock || 0).toFixed(2).replace(".", ",") + "€ le trajet · " + t("no_sub_tariff");
   }
   var parts = [];
-  var perLbl = p.per === 1 ? "" : p.per;
+  var perLbl = p.per === 1 ? "min" : p.per === 60 ? "h" : p.per + "min";
   if (p.unlock > 0 && p.freeMins === 0 && p.pPer > 0) {
-    parts.push(p.unlock.toFixed(2).replace(".", ",").replace(",00", "") + "€ + " + p.pPer.toFixed(2).replace(".", ",").replace(",00", "") + "€/" + perLbl + "min");
+    parts.push(p.unlock.toFixed(2).replace(".", ",").replace(",00", "") + "€ + " + p.pPer.toFixed(2).replace(".", ",").replace(",00", "") + "€/" + perLbl);
   } else if (p.unlock > 0 && p.freeMins > 0 && p.pPer > 0) {
-    parts.push(p.unlock.toFixed(2).replace(".", ",").replace(",00", "") + "€ + " + p.pPer.toFixed(2).replace(".", ",").replace(",00", "") + "€/" + perLbl + "min après " + p.freeMins + "min");
+    parts.push(p.unlock.toFixed(2).replace(".", ",").replace(",00", "") + "€ + " + p.pPer.toFixed(2).replace(".", ",").replace(",00", "") + "€/" + perLbl + " après " + p.freeMins + "min");
   } else {
     if (p.unlock > 0) parts.push(p.unlock.toFixed(2).replace(".", ",") + "€");
     if (p.freeMins > 0) parts.push(p.freeMins + "min offertes");
-    if (p.pPer > 0) parts.push(p.pPer.toFixed(2).replace(".", ",") + "€/" + perLbl + "min");
+    if (p.pPer > 0) parts.push(p.pPer.toFixed(2).replace(".", ",") + "€/" + perLbl);
   }
   parts.push(t("no_sub_tariff"));
   return parts.join(" · ");

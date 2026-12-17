@@ -1544,9 +1544,8 @@ function useGBFS(lat, lng, radius) {
 // Paris géré par Smovengo (Vélib') — pas JCDecaux
 var JCDECAUX_CITIES = {
   toulouse:   { cityId: "toulouse", contract: "toulouse",   name: "Toulouse",   color: "#f0a500", service: "VeloToulouse", unlock: 0, pMin: 0.10, freeMins: 30 },
-  rouen:      { contract: "rouen",      name: "Rouen",      color: "#009fe3", service: "Cy'clic",     unlock: 0, pMin: 0.10, freeMins: 30 },
-  amiens:     { contract: "amiens",     name: "Amiens",     color: "#0072b9", service: "Velam",        unlock: 0, pMin: 0.10, freeMins: 30 },
-  nancy:      { contract: "nancy",      name: "Nancy",      color: "#e2001a", service: "velo+",        unlock: 0, pMin: 0.10, freeMins: 30 },
+  amiens:     { cityId: "amiens", contract: "amiens", name: "Amiens", color: "#0072b9", service: "Vélam", unlock: 0, pMin: 0.10, freeMins: 30 },
+  nancy:      { cityId: "nancy", contract: "nancy", name: "Nancy", color: "#e2001a", service: "VélOstan'lib", unlock: 0, pMin: 0.10, freeMins: 30 },
   creteil:    { contract: "creteil",    name: "Créteil",    color: "#0072b9" },
 };
 
@@ -1567,7 +1566,14 @@ var GBFS_STATION_CITIES = {
     url: "https://media.ilevia.fr/opendata/gbfs.json" },
   rennes:     { cityId: "rennes", name: "Rennes",     color: "#003189", service: "STAR",    pMin: 0.10, freeMins: 30,
     url: "https://eu.ftp.opendatasoft.com/star/gbfs/gbfs.json" },
+  rouen:      { cityId: "rouen", name: "Rouen", color: "#c4147c", service: "Lovélo", pMin: 0.10, freeMins: 30, direct: true,
+    url: "https://gbfs.urbansharing.com/lovelolibreservice.fr/gbfs.json" },
 };
+
+// Certains flux acceptent les appels directs depuis le navigateur (pas besoin du proxy)
+function gbfsGet(city, url) {
+  return fetch(city.direct ? url : GBFS_PROXY + encodeURIComponent(url));
+}
 
 // ── Tarification sans abonnement des vélos en station ──────────────────────
 var STATION_PRICING = {
@@ -1602,6 +1608,22 @@ var STATION_PRICING = {
   rennes: {
     mec:  { unlock: 1.00, freeMins: 9999, pPer: 0, per: 0, plafond: null },
     elec: { unlock: 1.00, freeMins: 9999, pPer: 0, per: 0, plafond: null }
+  },
+  montpellier: {
+    mec:  { unlock: 0, freeMins: 0, pPer: 0.50, per: 60, plafond: null },
+    elec: { unlock: 0, freeMins: 0, pPer: 0.50, per: 60, plafond: null }
+  },
+  nancy: {
+    mec:  { unlock: 1.60, freeMins: 30, pPer: 1.00, per: 30, plafond: null },
+    elec: { unlock: 1.60, freeMins: 30, pPer: 1.00, per: 30, plafond: null }
+  },
+  amiens: {
+    mec:  { unlock: 1.00, freeMins: 30, pPer: 4.00, per: 30, blocks: [0.5, 1, 2], plafond: null },
+    elec: { unlock: 2.00, freeMins: 30, pPer: 4.00, per: 30, blocks: [0.5, 1, 2], plafond: null }
+  },
+  rouen: {
+    mec:  { unlock: 1.00, freeMins: 30, pPer: 1.00, per: 30, plafond: null },
+    elec: { unlock: 1.00, freeMins: 30, pPer: 1.00, per: 30, plafond: null }
   }
 };
 
@@ -1612,6 +1634,10 @@ function calcStationPrice(cityId, type, mins) {
   var effective = Math.max(0, mins - (p.freeMins || 0));
   var periods = p.per ? Math.ceil(effective / p.per) : 0;
   var price = (p.unlock || 0) + periods * (p.pPer || 0);
+  if (p.blocks) {
+    price = p.unlock || 0;
+    for (var i = 0; i < periods; i++) price += i < p.blocks.length ? p.blocks[i] : p.pPer;
+  }
   if (p.plafond != null) price = Math.min(price, p.plafond);
   return Math.round(price * 100) / 100;
 }
@@ -1625,6 +1651,10 @@ function stationPriceLabel(cityId, type) {
   }
   var parts = [];
   var perLbl = p.per === 1 ? "min" : p.per === 60 ? "h" : p.per + "min";
+  if (p.blocks) {
+    var f = function(x) { return x.toFixed(2).replace(".", ",").replace(",00", ""); };
+    return f(p.unlock) + "€ + " + f(p.blocks[0]) + "€ à " + f(p.pPer) + "€/" + perLbl + " après " + p.freeMins + "min · " + t("no_sub_tariff");
+  }
   if (p.unlock > 0 && p.freeMins === 0 && p.pPer > 0) {
     parts.push(p.unlock.toFixed(2).replace(".", ",").replace(",00", "") + "€ + " + p.pPer.toFixed(2).replace(".", ",").replace(",00", "") + "€/" + perLbl);
   } else if (p.unlock > 0 && p.freeMins > 0 && p.pPer > 0) {
@@ -1690,7 +1720,7 @@ function useGbfsStations(lat, lng) {
     var city = cityId ? GBFS_STATION_CITIES[cityId] : null;
     if (!city) { setStations([]); return; }
 
-    fetch(GBFS_PROXY + encodeURIComponent(city.url)).then(function(r) { return r.json(); })
+    gbfsGet(city, city.url).then(function(r) { return r.json(); })
       .then(function(discovery) {
         var feeds = discovery.data && (discovery.data.feeds ? discovery.data : (discovery.data.fr || discovery.data.en || Object.values(discovery.data)[0]));
         var feedList = feeds ? feeds.feeds : null;
@@ -1699,8 +1729,8 @@ function useGbfsStations(lat, lng) {
         var statusFeed = feedList.filter(function(f) { return f.name === "station_status"; })[0];
         if (!infoFeed || !statusFeed) return;
         return Promise.all([
-          fetch(GBFS_PROXY + encodeURIComponent(infoFeed.url)).then(function(r) { return r.json(); }),
-          fetch(GBFS_PROXY + encodeURIComponent(statusFeed.url)).then(function(r) { return r.json(); }),
+          gbfsGet(city, infoFeed.url).then(function(r) { return r.json(); }),
+          gbfsGet(city, statusFeed.url).then(function(r) { return r.json(); }),
         ]);
       }).then(function(results) {
         if (!results) return;
@@ -1735,7 +1765,7 @@ var FIFTEEN_CITIES = {
     base: "https://api.omega.fifteen.eu/gbfs/2.2/marseille/en/",
     key: "MjE0ZDNmMGEtNGFkZS00M2FlLWFmMWItZGNhOTZhMWQyYzM2",
     unlock: 0, pMin: 0.05, freeMins: 30 },
-  montpellier: { name: "Montpellier", color: "#ff6600", service: "Vélomagg",
+  montpellier: { cityId: "montpellier", name: "Montpellier", color: "#ff6600", service: "Vélomagg",
     base: "https://gbfs.theta.fifteen.eu/gbfs/2.2/montpellier/en/",
     key: null,
     unlock: 0, pMin: 0.10, freeMins: 60 },
@@ -2986,7 +3016,7 @@ function MapView(props) {
     var cityIdG = detectCity(lat, lng);
     var cityG = cityIdG ? GBFS_STATION_CITIES[cityIdG] : null;
     if (cityG) {
-      fetch(GBFS_PROXY + encodeURIComponent(cityG.url)).then(function(r) { return r.json(); })
+      gbfsGet(cityG, cityG.url).then(function(r) { return r.json(); })
         .then(function(discovery) {
           var feeds = discovery.data && (discovery.data.feeds ? discovery.data : (discovery.data.fr || discovery.data.en || Object.values(discovery.data)[0]));
           var feedList = feeds ? feeds.feeds : null;
@@ -2995,8 +3025,8 @@ function MapView(props) {
           var statusFeed = feedList.filter(function(f) { return f.name === "station_status"; })[0];
           if (!infoFeed || !statusFeed) return;
           return Promise.all([
-            fetch(GBFS_PROXY + encodeURIComponent(infoFeed.url)).then(function(r) { return r.json(); }),
-            fetch(GBFS_PROXY + encodeURIComponent(statusFeed.url)).then(function(r) { return r.json(); }),
+            gbfsGet(cityG, infoFeed.url).then(function(r) { return r.json(); }),
+            gbfsGet(cityG, statusFeed.url).then(function(r) { return r.json(); }),
           ]);
         }).then(function(results) {
           if (!results || !map) return;

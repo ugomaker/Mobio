@@ -1565,7 +1565,7 @@ var GBFS_STATION_CITIES = {
     url: "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ae/gbfs.json" },
   lille:      { cityId: "lille", name: "Lille",      color: "#e2001a", service: "V'Lille", pMin: 0.10, freeMins: 30,
     url: "https://media.ilevia.fr/opendata/gbfs.json" },
-  rennes:     { name: "Rennes",     color: "#003189", service: "STAR",    pMin: 0.10, freeMins: 30,
+  rennes:     { cityId: "rennes", name: "Rennes",     color: "#003189", service: "STAR",    pMin: 0.10, freeMins: 30,
     url: "https://eu.ftp.opendatasoft.com/star/gbfs/gbfs.json" },
 };
 
@@ -1598,6 +1598,10 @@ var STATION_PRICING = {
   lille: {
     mec:  { unlock: 1.90, freeMins: 30, pPer: 1.20, per: 30, plafond: null },
     elec: { unlock: 1.90, freeMins: 30, pPer: 1.20, per: 30, plafond: null }
+  },
+  rennes: {
+    mec:  { unlock: 1.00, freeMins: 9999, pPer: 0, per: 0, plafond: null },
+    elec: { unlock: 1.00, freeMins: 9999, pPer: 0, per: 0, plafond: null }
   }
 };
 
@@ -2217,7 +2221,7 @@ function Compare(props) {
         </div>
 
         {props.toAddr && <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-          {[[(tab === "micro" && cyclingRoute ? cyclingRoute.km : km).toFixed(1) + " km", t("stat_distance")], [formatDuration(tab === "micro" ? scMins : mins), t("stat_duration")]].concat(km < MAX_URBAN_KM ? [[trafLabel, t("stat_traffic")]] : []).map(function(item, i) {
+          {[[(tab === "micro" && cyclingRoute ? cyclingRoute.km : km).toFixed(1) + " km", t("stat_distance")], [formatDuration(tab === "micro" ? scMins : mins), t("stat_duration")]].concat(km < MAX_URBAN_KM && tab !== "micro" ? [[trafLabel, t("stat_traffic")]] : []).map(function(item, i) {
             return (
               <div key={item[1]} style={{ flex: 1, background: T.input, borderRadius: 8, padding: "7px 8px", textAlign: "center" }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: i === 2 ? trafColor : T.text, fontFamily: "'DM Sans',sans-serif" }}>{item[0]}</div>
